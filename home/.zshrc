@@ -113,3 +113,8 @@ autoload -Uz add-zsh-hook
 add-zsh-hook preexec clear_fastfetch_on_first_cmd
 export PATH=$PATH:/home/mirko/.spicetify
 
+
+# --- pyenv ---
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init -)"
