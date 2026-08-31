@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# Find all real sinks (exclude our combined ones)
+SINK_IDS=$(pactl list sinks short | grep -vE "combined|all_bt|all_audio" | awk '{print $2}')
+
+if [ -z "$SINK_IDS" ]; then
+    echo "No audio devices found!"
+    exit 1
+fi
+
+# Create comma-separated list for the module
+SLAVES=$(echo "$SINK_IDS" | paste -sd "," -)
+
+# Collect friendly names for the description
+DESCRIPTIONS=""
+while read -r id; do
+    # Get the description for this specific name
+    # We use a more robust way to extract the description
+    name=$(pactl list sinks | sed -n "/Name: $id/,/Description:/p" | grep "Description:" | cut -d: -f2- | xargs)
+    
+    if [ -z "$DESCRIPTIONS" ]; then
+        DESCRIPTIONS="$name"
+    else
+        DESCRIPTIONS="$DESCRIPTIONS + $name"
+    fi
+done <<< "$SINK_IDS"
+
+# Unload previous module
+pactl unload-module module-combine-sink 2>/dev/null
+
+# Create new combined sink with names in description
+pactl load-module module-combine-sink \
+    sink_name=all_audio \
+    slaves="$SLAVES" \
+    sink_properties=device.description="Kombiniert: $DESCRIPTIONS"
+
+if [ $? -eq 0 ]; then
+    pactl set-default-sink all_audio
+    echo "Success!"
+    echo "Created: Kombiniert: $DESCRIPTIONS"
+else
+    echo "Error creating audio device."
+fi

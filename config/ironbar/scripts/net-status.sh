@@ -22,4 +22,4 @@ TBPS_NEW=$(cat /sys/class/net/[ew]*/statistics/tx_bytes | awk '{s+=$1} END {prin
 RBPS=$((RBPS_NEW - RBPS))
 TBPS=$((TBPS_NEW - TBPS))
 
-echo "↓ $(format_speed $RBPS)  ↑ $(format_speed $TBPS)"
+echo "   ↓$(format_speed $RBPS) ↑$(format_speed $TBPS)"

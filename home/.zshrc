@@ -65,6 +65,12 @@ function hb() {
 }
 
 # --- Init Integrations ---
+if command -v pyenv &>/dev/null; then
+    export PYENV_ROOT="$HOME/.pyenv"
+    [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+    eval "$(pyenv init -)"
+fi
+
 if command -v starship &>/dev/null; then
     eval "$(starship init zsh)"
 fi

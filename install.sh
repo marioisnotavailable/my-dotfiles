@@ -64,13 +64,13 @@ install_packages() {
         chromium firefox
 
         # File Managers
-        dolphin yazi
+        nautilus yazi
 
         # Editors & IDEs
         neovim lazygit visual-studio-code-insiders-bin clion datagrip clion-jre datagrip-jre
 
         # Window Manager, Wayland Base & Theming
-        niri fuzzel ironbar wlogout swaybg dunst swayosd polkit-gnome gnome-keyring xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr xdg-utils satty sunsetr tinte walker xar qt5ct qt6ct qt6-wayland matugen swww
+        niri xwayland-satellite fuzzel ironbar wlogout swaybg dunst swayosd polkit-gnome gnome-keyring xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr xdg-utils satty sunsetr tinte walker xar qt5ct qt6ct qt6-wayland matugen swww
 
         # Media & Screen (Screenshot, Images, Video)
         grim slurp wl-clipboard wl-paste cliphist wtype imv mpv vlc yt-dlp ffmpeg imagemagick loupe gpu-screen-recorder handbrake-cli tesseract tesseract-data-eng
@@ -109,7 +109,7 @@ install_packages() {
     yay -S --noconfirm --needed "${pkgs[@]}"
 
     echo "--> Installing Flatpaks..."
-    flatpak install -y flathub com.usebottles.bottles org.vinegarhq.Sober org.kde.dolphin || true
+    flatpak install -y flathub com.usebottles.bottles org.vinegarhq.Sober || true
 }
 
 # 3. Configure Nvidia (If Present)
@@ -197,6 +197,9 @@ link_dotfiles() {
         ln -s "$src" "$target"
         echo "Linked $target -> $src"
     done < <(find "$DOTFILES_DIR/home/.local" -type f -print0 2>/dev/null)
+
+    # Ensure scripts have execute permissions
+    chmod +x "$DOTFILES_DIR/home/.local/bin"/* "$DOTFILES_DIR/config/ironbar/scripts"/* 2>/dev/null || true
 }
 
 # 5. Change Default Shell
@@ -275,10 +278,15 @@ s/^#\[multilib\]\n#Include/\[multilib\]\nInclude/
     systemctl --user enable --now walker.service swayosd.service elephant.service 2>/dev/null || true
     sudo systemctl enable --now cups.service NetworkManager.service
 
-    echo "--> Configuring Auto-login for user 'mirko' in greetd..."
+    echo "--> Configuring Auto-login for user '$USER' in greetd..."
+    local target_user="${SUDO_USER:-$USER}"
     if [ -f /etc/greetd/cosmic-greeter.toml ]; then
-        sudo sed -i '/\[initial_session\]/d' /etc/greetd/cosmic-greeter.toml
-        sudo sed -i '/\[default_session\]/i [initial_session]\ncommand = "niri"\nuser = "mirko"\n' /etc/greetd/cosmic-greeter.toml
+        sudo sed -i '/\[initial_session\]/,/^$/d' /etc/greetd/cosmic-greeter.toml 2>/dev/null || true
+        sudo sed -i "1i [initial_session]\ncommand = \"niri-session\"\nuser = \"$target_user\"\n" /etc/greetd/cosmic-greeter.toml
+    fi
+    if [ -f /etc/greetd/config.toml ]; then
+        sudo sed -i '/\[initial_session\]/,/^$/d' /etc/greetd/config.toml 2>/dev/null || true
+        sudo sed -i "1i [initial_session]\ncommand = \"niri-session\"\nuser = \"$target_user\"\n" /etc/greetd/config.toml
     fi
     
     echo

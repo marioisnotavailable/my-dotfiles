@@ -58,13 +58,13 @@ application/xml=code-insiders.desktop
 application/javascript=code-insiders.desktop
 
 # File Management & Archives
-inode/directory=org.kde.dolphin.desktop
-application/x-7z-compressed=org.kde.dolphin.desktop
-application/x-tar=org.kde.dolphin.desktop
-application/x-bzip2=org.kde.dolphin.desktop
-application/x-gzip=org.kde.dolphin.desktop
-application/zip=org.kde.dolphin.desktop
-application/x-rar=org.kde.dolphin.desktop
+inode/directory=org.gnome.Nautilus.desktop
+application/x-7z-compressed=org.gnome.Nautilus.desktop
+application/x-tar=org.gnome.Nautilus.desktop
+application/x-bzip2=org.gnome.Nautilus.desktop
+application/x-gzip=org.gnome.Nautilus.desktop
+application/zip=org.gnome.Nautilus.desktop
+application/x-rar=org.gnome.Nautilus.desktop
 
 [Added Associations]
 text/html=firefox.desktop;
@@ -77,4 +77,4 @@ image/jpeg=org.gnome.Loupe.desktop;
 video/mp4=mpv.desktop;
 audio/mpeg=org.strawberrymusicplayer.strawberry.desktop;
 text/plain=code-insiders.desktop;
-inode/directory=org.kde.dolphin.desktop;
+inode/directory=org.gnome.Nautilus.desktop;

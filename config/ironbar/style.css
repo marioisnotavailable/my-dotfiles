@@ -142,11 +142,15 @@ window, #bar {
 #bar .music { color: @pink; }
 #bar .volume { color: @peach; }
 #bar .network { color: @lavender; font-feature-settings: "tnum"; }
-#bar .battery { color: @green; }
+#bar .battery { color: @yellow; }
+#bar .network, #bar .stats-group {
+   padding: 2px 8px;
+}
+
 #bar .stats-group label {
   color: @green;
-  margin: 0 5px;
-  min-width: 55px;
+  margin: 0 2px;
+  min-width: 40px;
   font-feature-settings: "tnum";
 }
 /* Volume and Power styling */

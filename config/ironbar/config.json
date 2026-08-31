@@ -31,40 +31,40 @@
       "class": "music",
       "format": "{title} 󰎆",
       "truncate": "end"
-    },
-    {
-      "type": "script",
-      "class": "network",
-      "cmd": "/home/mirko/.config/ironbar/scripts/net-status.sh",
-      "mode": "poll",
-      "interval": 2000
     }
   ],
   "center": [
     { "type": "clock", "class": "clock", "format": "󰃰  %H:%M  ⸱  %d. %b" }
   ],
   "end": [
-    { "type": "tray", "class": "tray", "icon_size": 22 },
     {
       "type": "script",
-      "class": "battery",
-      "cmd": "/home/mirko/.config/ironbar/scripts/battery-status.sh",
+      "class": "network",
+      "cmd": "/home/mirko/.config/ironbar/scripts/net-status.sh",
       "mode": "poll",
-      "interval": 10000,
-      "show_if": { "cmd": "/home/mirko/.config/ironbar/scripts/battery-check.sh", "mode": "oneshot" }
+      "interval": 2000
+    },
+    { "type": "tray", "class": "tray", "icon_size": 22 },
+    {
+      "type": "custom",
+      "class": "battery",
+      "bar": [
+        {
+          "type": "label",
+          "label": "{{poll:10000:bash /home/mirko/.config/ironbar/scripts/battery-status.sh}}"
+        }
+      ]
     },
     {
       "type": "custom",
       "class": "stats-group",
       "bar": [
-        { "type": "clock", "class": "clock", "format": "󰃰  %H:%M  ⸱  %d. %b" },
         {
           "type": "box",
           "orientation": "horizontal",
           "widgets": [
-            { "type": "sys_info", "format": [ "󰍛 {cpu_percent}%", "󰾆 {memory_percent}%" ] },
-            { "type": "script", "cmd": "echo \"󰢮 $(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits | tr -d [:space:])%\"", "mode": "poll", "interval": 2000 },
-            { "type": "label", "label": "", "halign": "center", "valign": "center" }
+            { "type": "sys_info", "format": [ " 󰍛 {cpu_percent}%", "󰾆 {memory_percent}%" ] },
+            { "type": "script", "cmd": "echo \" 󰢮 $(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits | tr -d [:space:])%\"", "mode": "poll", "interval": 2000 }
           ]
         }
       ]

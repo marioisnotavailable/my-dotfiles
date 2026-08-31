@@ -23,6 +23,7 @@ window-rule {
 
 
 // Autostart Services
+spawn-at-startup "dbus-update-activation-environment" "--all"
 spawn-at-startup "xwayland-satellite"  // Bridge for older X11 apps that don't support Wayland natively
 spawn-at-startup "swaybg" "-i" "/home/mirko/Pictures/wallpaperflare.com_wallpaper.jpg" "-m" "fill"
 spawn-at-startup "env" "GSK_RENDERER=ngl" "ironbar"
@@ -79,7 +80,7 @@ binds {
     // --- Applications ---
     Mod+Q { spawn "wezterm" "start" "--always-new-process"; }
     Mod+B { spawn "firefox"; }
-    Mod+E { spawn "dolphin" "--new-window"; }
+    Mod+E { spawn "nautilus"; }
     Mod+D { spawn "fuzzel"; }
     Mod+V { spawn "bash" "-c" "cliphist list | fuzzel --dmenu --prompt '󰅍 Clipboard: ' | cliphist decode | wl-copy && wtype -M ctrl -k v -m ctrl"; }
     
