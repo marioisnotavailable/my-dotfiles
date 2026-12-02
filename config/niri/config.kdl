@@ -5,6 +5,17 @@
 // Tell apps not to draw their own titlebars/decorations
 prefer-no-csd
 
+// Monitor Configuration
+output "DP-2" {
+    mode "1920x1080@143.855"
+    position x=1920 y=0
+}
+
+output "HDMI-A-1" {
+    mode "1920x1080@75.010"
+    position x=0 y=0
+}
+
 // Make inactive windows slightly transparent
 window-rule {
     match is-focused=false
@@ -16,9 +27,16 @@ window-rule {
     opacity 0.98
 }
 
+// Gaming rules: full opacity (prevents compositing overhead / enables direct scanout)
 window-rule {
     match app-id=r#"^steam_app_"#
     open-fullscreen true
+    opacity 1.0
+}
+
+window-rule {
+    match app-id=r#"(?i)minecraft"#
+    opacity 1.0
 }
 
 
@@ -31,8 +49,9 @@ spawn-at-startup "dunst"
 spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 spawn-at-startup "udiskie" "-t"
 spawn-at-startup "nm-applet"
-spawn-at-startup "polkit-gnome-authentication-agent-1"
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 spawn-at-startup "swayosd-server"
+spawn-at-startup "wayvnc" "0.0.0.0"
 
 input {
     keyboard {
