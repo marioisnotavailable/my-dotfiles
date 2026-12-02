@@ -1,14 +1,15 @@
 #!/bin/bash
 
 # ============================================================
-# ARCH LINUX + NIRI + ZSH DOTFILES INSTALLER
+# ARCH / CACHYOS + NIRI + ZSH DOTFILES INSTALLER
 # ============================================================
 
 set -e
 
+sudo -v
+
 # Detect if the script is being run locally or via curl/wget
 if [ -d "$HOME/.local/share/my-dotfiles" ]; then
-sudo -v
     DOTFILES_DIR="$HOME/.local/share/my-dotfiles"
 elif [ -d "$HOME/my-dotfiles" ]; then
     DOTFILES_DIR="$HOME/my-dotfiles"
@@ -32,112 +33,153 @@ echo
 install_yay() {
     if ! command -v yay &>/dev/null; then
         echo "--> Installing yay..."
-        sudo pacman -S --noconfirm --needed git base-devel
-        rm -rf /tmp/yay
-        git clone https://aur.archlinux.org/yay.git /tmp/yay
-        cd /tmp/yay
-        makepkg -si --noconfirm
-        cd ~
-        rm -rf /tmp/yay
+        # On CachyOS, yay is directly available in the cachyos repo
+        if pacman -Si yay &>/dev/null; then
+            sudo pacman -S --noconfirm --needed yay
+        else
+            sudo pacman -S --noconfirm --needed git base-devel
+            rm -rf /tmp/yay
+            git clone https://aur.archlinux.org/yay.git /tmp/yay
+            cd /tmp/yay
+            makepkg -si --noconfirm
+            cd ~
+            rm -rf /tmp/yay
+        fi
     else
         echo "--> yay is already installed."
     fi
 }
 
-# 2. Install Packages
+# 2. Install Packages (split into official repos + AUR for reliability)
 install_packages() {
-    echo "--> Installing packages..."
-    local pkgs=(
+    echo "--> Installing official repository packages..."
+    local repo_pkgs=(
         # Hardware & Core System Utilities
-        zram-generator smartmontools hdparm ufw nss-mdns xpadneo-dkms wacomtablet
-        
+        zram-generator smartmontools hdparm ufw nss-mdns exfatprogs dosfstools
+
         # Base & Development
-        base-devel git docker docker-compose npm python-pip python-setuptools python312 python-pynput pyenv jdk17-openjdk jre8-openjdk clang cmake ninja android-platform android-sdk android-sdk-build-tools android-sdk-cmdline-tools-latest android-sdk-platform-tools
-        
+        base-devel git docker docker-compose npm python-pip python-setuptools pyenv jdk17-openjdk jre8-openjdk clang cmake ninja
+
         # Shell & Command Line Alternatives
-        zsh starship zoxide fzf eza bat fd ripgrep jq pv yazi trash-cli unzip wget ncdu tree btop htop fastfetch gum mediainfo
+        zsh zsh-autosuggestions zsh-syntax-highlighting starship zoxide fzf eza bat fd ripgrep jq pv yazi trash-cli unzip 7zip unrar wget curl ncdu tree btop htop fastfetch gum mediainfo rsync openssh nmap neomutt
 
         # Terminal Emulators
-        wezterm
+        wezterm ghostty
 
         # Web Browsers
         chromium firefox
 
         # File Managers
-        nautilus yazi
+        nautilus
 
         # Editors & IDEs
-        neovim lazygit visual-studio-code-insiders-bin clion datagrip clion-jre datagrip-jre
+        neovim lazygit opencode
 
         # Window Manager, Wayland Base & Theming
-        niri xwayland-satellite fuzzel ironbar wlogout swaybg dunst swayosd polkit-gnome gnome-keyring xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr xdg-utils satty sunsetr tinte walker xar qt5ct qt6ct qt6-wayland matugen swww
+        niri greetd xwayland-satellite fuzzel ironbar swaybg dunst swayosd polkit-gnome gnome-keyring xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome xdg-desktop-portal-wlr xdg-utils satty qt5ct qt6ct qt6-wayland matugen awww wayvnc
 
         # Media & Screen (Screenshot, Images, Video)
-        grim slurp wl-clipboard wl-paste cliphist wtype imv mpv vlc yt-dlp ffmpeg imagemagick loupe gpu-screen-recorder handbrake-cli tesseract tesseract-data-eng
+        grim slurp wl-clipboard cliphist wtype imv mpv vlc yt-dlp ffmpeg imagemagick loupe gpu-screen-recorder handbrake-cli tesseract tesseract-data-eng
 
         # Audio & Volume Controls
         pipewire wireplumber pipewire-pulse pipewire-alsa pipewire-jack gst-plugin-pipewire pavucontrol pamixer wiremix playerctl libpulse
 
         # Network & Bluetooth
-        network-manager-applet networkmanager bluez bluez-utils blueman bluetui iwd sshfs
+        network-manager-applet networkmanager bluez bluez-utils blueman bluetui iwd sshfs proton-vpn-gtk-app
 
         # System & File Utilities
-        gvfs gvfs-dnssd udiskie pacman-contrib brightnessctl power-profiles-daemon plocate vmware-workstation vmware-keymaps cups hplip system-config-printer sbctl
+        gvfs gvfs-dnssd gvfs-smb udiskie pacman-contrib brightnessctl power-profiles-daemon plocate cups hplip system-config-printer sbctl
 
         # Fonts & Themes
-        noto-fonts noto-fonts-emoji ttf-cascadia-mono-nerd ttf-jetbrains-mono-nerd bibata-cursor-theme gnome-themes-extra otf-font-awesome yaru-icon-theme
+        noto-fonts noto-fonts-emoji ttf-cascadia-mono-nerd ttf-jetbrains-mono-nerd gnome-themes-extra otf-font-awesome
 
-        # Gaming & Launchers
-        steamheroic-games-launcher-bin modrinth-app-bin pandora-launcher-bin r2modman-bin balatro-mod-manager-bin
+        # Gaming
+        steam gamescope
 
-        # Elephant Suite
+        # Applications
+        discord libreoffice-fresh keepassxc obsidian ollama kdeconnect kicad wireshark-qt krita blender qbittorrent filezilla beets picard strawberry impala input-leap flatpak
+    )
+
+    sudo pacman -S --noconfirm --needed "${repo_pkgs[@]}"
+
+    echo "--> Installing AUR packages..."
+    local aur_pkgs=(
+        # Hardware / Input
+        xpadneo-dkms opentabletdriver
+
+        # Development & IDEs
+        python312 python-pynput visual-studio-code-insiders-bin clion datagrip clion-jre datagrip-jre github-desktop-bin claude-code
+        android-platform android-sdk android-sdk-build-tools android-sdk-cmdline-tools-latest android-sdk-platform-tools
+
+        # Wayland / Launcher / Theming
+        wlogout sunsetr tinte walker xar bibata-cursor-theme yaru-icon-theme nautilus-open-any-terminal
         elephant elephant-calc elephant-clipboard elephant-desktopapplications elephant-files elephant-menus elephant-providerlist elephant-symbols elephant-todo
 
-        # Other Applications
-        discord spotify libreoffice-fresh onlyoffice-bin keepassxc ollama localsend-bin kdeconnect kicad wireshark-qt krita aniworld-cli claude-code scilab-bin teams-for-linux-bin bambustudio-nvidia-bin github-desktop-bin beets picard strawberry high-tide impala input-leap-bin winboat-bin
+        # Gaming & Launchers
+        heroic-games-launcher-bin modrinth-app-bin pandora-launcher-bin r2modman-bin balatro-mod-manager-bin
 
-        # Flatpak
-        flatpak
-        rsync
-        unrar
-        p7zip
-        openssh
-        nmap
-        neomutt
+        # Applications
+        spotify onlyoffice-bin localsend-bin aniworld-cli scilab-bin teams-for-linux-bin bambustudio-bin high-tide winboat-bin
+        vmware-workstation vmware-keymaps
     )
-    
-    yay -S --noconfirm --needed "${pkgs[@]}"
+
+    # Try batch install first; if any single AUR package fails, install the rest individually
+    if ! yay -S --noconfirm --needed "${aur_pkgs[@]}"; then
+        echo "--> Batch AUR install had an error. Retrying packages individually..."
+        local failed_pkgs=()
+        for pkg in "${aur_pkgs[@]}"; do
+            yay -S --noconfirm --needed "$pkg" || failed_pkgs+=("$pkg")
+        done
+        if [ ${#failed_pkgs[@]} -gt 0 ]; then
+            echo "--> WARNING: The following AUR packages failed to install: ${failed_pkgs[*]}"
+        fi
+    fi
 
     echo "--> Installing Flatpaks..."
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
     flatpak install -y flathub com.usebottles.bottles org.vinegarhq.Sober || true
 }
 
-# 3. Configure Nvidia (If Present)
+# 3. Configure Nvidia (If Present - CachyOS LTS & Arch compatible)
 setup_nvidia() {
     if lspci -k | grep -A 2 -E "(VGA|3D)" | grep -iq nvidia; then
         echo "--> Nvidia GPU detected! Installing drivers and configuring Wayland..."
-        yay -S --noconfirm --needed nvidia-open nvidia-utils nvidia-settings egl-wayland
+        local kernel_rel
+        kernel_rel="$(uname -r)"
 
-        # Set Wayland environment variables for Nvidia
-        # NOTE: 10-nvidia.conf is now in config/environment.d/ in dotfiles
-        # Will be linked by link_dotfiles automatically
+        # Pick the right kernel-matched Nvidia driver (CachyOS LTS, CachyOS, Arch LTS, or Arch)
+        local nvidia_driver="nvidia-open-dkms"
+        if [[ "$kernel_rel" == *cachyos-lts* ]] && pacman -Si linux-cachyos-lts-nvidia-open &>/dev/null; then
+            nvidia_driver="linux-cachyos-lts-nvidia-open"
+        elif [[ "$kernel_rel" == *cachyos* ]] && pacman -Si linux-cachyos-nvidia-open &>/dev/null; then
+            nvidia_driver="linux-cachyos-nvidia-open"
+        elif [[ "$kernel_rel" == *-lts* ]] && pacman -Si nvidia-open-lts &>/dev/null; then
+            nvidia_driver="nvidia-open-lts"
+        elif pacman -Si nvidia-open &>/dev/null; then
+            nvidia_driver="nvidia-open"
+        fi
 
-        # Configure modprobe and mkinitcpio (early KMS) - Bootloader independent (works great for systemd-boot)
+        echo "--> Kernel '$kernel_rel' detected, using driver package: $nvidia_driver"
+        sudo pacman -S --noconfirm --needed "$nvidia_driver" nvidia-utils nvidia-settings egl-wayland libva-nvidia-driver
+
+        # Configure modprobe and mkinitcpio (early KMS)
         echo "--> Configuring kernel modules (Early KMS for Nvidia)..."
         echo "options nvidia_drm modeset=1 fbdev=1" | sudo tee /etc/modprobe.d/nvidia.conf > /dev/null
-        
-        # Ensure modules are added to mkinitcpio.conf
-        sudo sed -i 's/^MODULES=()/MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)/' /etc/mkinitcpio.conf
-        sudo sed -i 's/^MODULES=""/MODULES="nvidia nvidia_modeset nvidia_uvm nvidia_drm"/' /etc/mkinitcpio.conf
-        
-        # Check if modules were actually added, if not, append them properly
-        if ! grep -q "nvidia_drm" /etc/mkinitcpio.conf; then
-            # Replace empty or existing MODULES array with the Nvidia modules
-            sudo sed -i 's/^MODULES=(.*)/MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm \1)/' /etc/mkinitcpio.conf
+
+        if [ -f /etc/mkinitcpio.conf ]; then
+            if ! grep -q "nvidia_drm" /etc/mkinitcpio.conf; then
+                sudo sed -i 's/^MODULES=()/MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)/' /etc/mkinitcpio.conf
+                sudo sed -i 's/^MODULES=""/MODULES="nvidia nvidia_modeset nvidia_uvm nvidia_drm"/' /etc/mkinitcpio.conf
+            fi
+            if ! grep -q "nvidia_drm" /etc/mkinitcpio.conf; then
+                sudo sed -i 's/^MODULES=(\(.*\))/MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm \1)/' /etc/mkinitcpio.conf
+            fi
+
+            if command -v mkinitcpio &>/dev/null; then
+                echo "--> Rebuilding initramfs..."
+                sudo mkinitcpio -P
+            fi
         fi
-        
-        echo "--> Rebuilding initramfs..."
-        sudo mkinitcpio -P
 
         echo "--> Nvidia configuration applied."
     else
@@ -167,7 +209,6 @@ link_dotfiles() {
 
     # Link everything in home/ to ~/
     for home_file in "$DOTFILES_DIR/home"/.*; do
-        # Skip . and ..
         if [[ "$(basename "$home_file")" == "." || "$(basename "$home_file")" == ".." ]]; then
             continue
         fi
@@ -184,7 +225,7 @@ link_dotfiles() {
         fi
     done
 
-    # Link individual files inside home/.local/share/ (not the whole dir, as ~/.local may have other data)
+    # Link individual files inside home/.local/ (not the whole dir, as ~/.local may have other data)
     while IFS= read -r -d '' src; do
         rel="${src#$DOTFILES_DIR/home/}"
         target="$HOME/$rel"
@@ -202,14 +243,21 @@ link_dotfiles() {
     chmod +x "$DOTFILES_DIR/home/.local/bin"/* "$DOTFILES_DIR/config/ironbar/scripts"/* 2>/dev/null || true
 }
 
-# 5. Change Default Shell
+# 5. Setup Oh My Zsh & Change Default Shell
 change_shell() {
+    if [ ! -d "$HOME/.oh-my-zsh" ]; then
+        echo "--> Installing Oh My Zsh..."
+        git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
+    else
+        echo "--> Oh My Zsh is already installed."
+    fi
+
     echo "--> Changing shell to Zsh..."
     if [ "$SHELL" != "$(which zsh)" ]; then
         if [ -t 0 ]; then
             chsh -s "$(which zsh)" && echo "Shell changed to Zsh"
         else
-            echo "(non‑interactive) Skipping chsh – run 'chsh -s $(which zsh)' manually if desired"
+            echo "(non-interactive) Skipping chsh – run 'chsh -s $(which zsh)' manually if desired"
         fi
     else
         echo "Zsh is already the default shell"
@@ -219,7 +267,6 @@ change_shell() {
 # 6. Configure Git
 setup_git() {
     echo "--> Checking Git configuration..."
-    # If running interactively, ask for name/email; otherwise set defaults
     if [ -t 0 ]; then
         if ! git config --global user.name >/dev/null 2>&1; then
             read -p "Enter your Git name (e.g., John Doe): " git_name
@@ -230,7 +277,6 @@ setup_git() {
             git config --global user.email "$git_email"
         fi
     else
-        # Non‑interactive defaults
         if ! git config --global user.name >/dev/null 2>&1; then
             git config --global user.name "Mirko"
         fi
@@ -263,23 +309,23 @@ s/^#\[multilib\]\n#Include/\[multilib\]\nInclude/
     link_dotfiles
     change_shell
     setup_git
-    
+
     echo "--> Configuring PlatformIO UDEV Rules..."
     curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules > /dev/null
     sudo udevadm control --reload-rules || true
     sudo udevadm trigger || true
 
     echo "--> Enabling User and Systemd Services..."
-    # Unmask and start portal services (required for Wayland screenshare)
-    systemctl --user unmask xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr 2>/dev/null || true
-    systemctl --user enable --now xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr 2>/dev/null || true
+    systemctl --user unmask xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome xdg-desktop-portal-wlr 2>/dev/null || true
+    systemctl --user enable --now xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome xdg-desktop-portal-wlr 2>/dev/null || true
 
     systemctl --user daemon-reload || true
     systemctl --user enable --now walker.service swayosd.service elephant.service 2>/dev/null || true
-    sudo systemctl enable --now cups.service NetworkManager.service
+    sudo systemctl enable --now cups.service NetworkManager.service bluetooth.service || true
 
     echo "--> Configuring Auto-login for user '$USER' in greetd..."
     local target_user="${SUDO_USER:-$USER}"
+    sudo mkdir -p /etc/greetd
     if [ -f /etc/greetd/cosmic-greeter.toml ]; then
         sudo sed -i '/\[initial_session\]/,/^$/d' /etc/greetd/cosmic-greeter.toml 2>/dev/null || true
         sudo sed -i "1i [initial_session]\ncommand = \"niri-session\"\nuser = \"$target_user\"\n" /etc/greetd/cosmic-greeter.toml
@@ -287,8 +333,25 @@ s/^#\[multilib\]\n#Include/\[multilib\]\nInclude/
     if [ -f /etc/greetd/config.toml ]; then
         sudo sed -i '/\[initial_session\]/,/^$/d' /etc/greetd/config.toml 2>/dev/null || true
         sudo sed -i "1i [initial_session]\ncommand = \"niri-session\"\nuser = \"$target_user\"\n" /etc/greetd/config.toml
+    else
+        sudo tee /etc/greetd/config.toml > /dev/null <<EOF
+[terminal]
+vt = 1
+
+[initial_session]
+command = "niri-session"
+user = "$target_user"
+
+[default_session]
+command = "agreety --cmd niri-session"
+user = "greeter"
+EOF
     fi
-    
+    # Enable greetd if no other display manager is enabled
+    if ! systemctl is-enabled display-manager.service &>/dev/null; then
+        sudo systemctl enable greetd.service || true
+    fi
+
     echo
     echo "========================================"
     echo " Installation Complete!"
